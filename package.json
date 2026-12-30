@@ -1,0 +1,17 @@
+{
+  "name": "ak-ma-journee-sans-risque",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application quotidienne hors ligne pour organiser sa journée et préparer ses déplacements.",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "vite": "^6.4.1"
+  }
+}
