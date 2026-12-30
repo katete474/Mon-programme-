@@ -1,0 +1,6 @@
+{
+  "appId": "cd.ak.majourneesansrisque",
+  "appName": "AK Ma journée sans risque",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
