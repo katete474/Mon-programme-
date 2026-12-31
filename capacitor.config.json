@@ -1,5 +1,5 @@
 {
-  "appId": "cd.ak.majourneesansrisque.assistante",
+  "appId": "cd.ak.majourneesansrisque.v1011",
   "appName": "AK Ma journée sans risque",
   "webDir": "dist",
   "bundledWebRuntime": false
