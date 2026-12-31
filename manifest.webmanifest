@@ -1,1 +1,11 @@
-{"name":"AK – Ma journée sans risque","short_name":"AK Journée","start_url":"/","display":"standalone","background_color":"#fbf7f1","theme_color":"#75435f","lang":"fr"}
+{
+  "name": "AK – Ma journée sans risque",
+  "short_name": "AK Cycle",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6f8",
+  "theme_color": "#713d5c",
+  "lang": "fr",
+  "description": "Suivi menstruel hors ligne et estimation prudente de la période fertile."
+}
