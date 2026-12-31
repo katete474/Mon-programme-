@@ -21,10 +21,7 @@ jobs:
         shell: bash
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager | head -n 1)"
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager introuvable dans ANDROID_HOME=$ANDROID_HOME"
-            exit 1
-          fi
+          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager introuvable"; exit 1; fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Download licensed photo asset
@@ -39,11 +36,37 @@ jobs:
         run: npx cap add android
       - name: Sync Android assets
         run: npx cap sync android
-      - name: Build debug APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Check signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Secret ANDROID_KEYSTORE_BASE64 manquant"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "Secret ANDROID_KEYSTORE_PASSWORD manquant"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "Secret ANDROID_KEY_ALIAS manquant"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "Secret ANDROID_KEY_PASSWORD manquant"; exit 1; }
+      - name: Build release APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease
+      - name: Sign release APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/ak-release.keystore"
+          "$BUILD_TOOLS/zipalign" -f -v 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/ak-release-aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/ak-release.keystore" --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --out "$RUNNER_TEMP/AK-Ma-journee-sans-risque-release.apk" "$RUNNER_TEMP/ak-release-aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/AK-Ma-journee-sans-risque-release.apk"
+          rm -f "$RUNNER_TEMP/ak-release.keystore" "$RUNNER_TEMP/ak-release-aligned.apk"
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: AK-Ma-journee-sans-risque-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: AK-Ma-journee-sans-risque-APK-SIGNE
+          path: ${{ runner.temp }}/AK-Ma-journee-sans-risque-release.apk
           if-no-files-found: error
