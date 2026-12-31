@@ -83,7 +83,7 @@
     if(!input||!button||!box||!suggestions)return;
     const all=Array.isArray(window.AK_FAQ)?window.AK_FAQ:[];
     // Les 75 questions de fond sont conservées; les variantes servent à reconnaître la formulation.
-    const faq=all.slice(0,75);
+    const faq=all;
     if(!faq.length){box.textContent='La bibliothèque ne peut pas être chargée. Fermez puis rouvrez l’application.';return;}
 
     function answer(item, confidence) {
@@ -94,7 +94,8 @@
       box.append(h,p,note); suggestions.replaceChildren();
     }
     function search(raw) {
-      const q=raw.trim();
+      const q=String(raw||'').trim();
+      box.textContent='Recherche dans la bibliothèque…';
       if(!q){box.innerHTML='<p class="muted">Écrivez votre question. Je vais chercher ce que vous voulez réellement savoir.</p>';suggestions.replaceChildren();return;}
       const qWords=[...new Set(tokens(q))], qConcepts=concepts(q);
       const ranked=faq.map((item,index)=>{
@@ -131,7 +132,8 @@
     function auto(){clearTimeout(timer);timer=setTimeout(()=>search(input.value),140);}
     input.addEventListener('input',auto); input.addEventListener('search',auto);
     input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);search(input.value);}});
-    button.addEventListener('click',()=>{clearTimeout(timer);search(input.value);});
+    button.type='button';
+    button.addEventListener('click',event=>{event.preventDefault();clearTimeout(timer);search(input.value);});
     document.querySelector('[data-tab="assistant"]')?.addEventListener('click',()=>setTimeout(()=>input.focus(),80));
     box.innerHTML='<p class="muted">Assistante prête : elle analyse les mots, les synonymes et l’intention de votre question parmi '+faq.length+' sujets de référence. Elle fonctionne hors ligne.</p>';
     button.disabled=false;
