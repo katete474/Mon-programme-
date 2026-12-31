@@ -83,7 +83,7 @@
     if(!input||!button||!box||!suggestions)return;
     const all=Array.isArray(window.AK_FAQ)?window.AK_FAQ:[];
     // Les 75 questions de fond sont conservées; les variantes servent à reconnaître la formulation.
-    const faq=all;
+    const faq=all.filter(item=>item && typeof item.q==='string' && typeof item.a==='string');
     if(!faq.length){box.textContent='La bibliothèque ne peut pas être chargée. Fermez puis rouvrez l’application.';return;}
 
     function answer(item, confidence) {
@@ -128,12 +128,16 @@
       }
       answer(best.item,Math.round(best.score*100)+' %');
     }
-    let timer;
-    function auto(){clearTimeout(timer);timer=setTimeout(()=>search(input.value),140);}
-    input.addEventListener('input',auto); input.addEventListener('search',auto);
-    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(timer);search(input.value);}});
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search(input.value);}});
     button.type='button';
-    button.addEventListener('click',event=>{event.preventDefault();clearTimeout(timer);search(input.value);});
+    // Délégation en capture : le bouton reste actif même si l'interface est réaffichée.
+    document.addEventListener('click',event=>{
+      const target=event.target && event.target.closest ? event.target.closest('#askButton') : null;
+      if(!target)return;
+      event.preventDefault();
+      event.stopPropagation();
+      search(input.value);
+    },true);
     document.querySelector('[data-tab="assistant"]')?.addEventListener('click',()=>setTimeout(()=>input.focus(),80));
     box.innerHTML='<p class="muted">Assistante prête : elle analyse les mots, les synonymes et l’intention de votre question parmi '+faq.length+' sujets de référence. Elle fonctionne hors ligne.</p>';
     button.disabled=false;
