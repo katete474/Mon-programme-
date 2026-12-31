@@ -46,12 +46,12 @@
 
     function normalize(value) {
       return String(value || '').toLowerCase()
-        .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, ' ').trim();
     }
 
     function words(value) {
-      return normalize(value).split(/\\s+/).filter(Boolean)
+      return normalize(value).split(/\s+/).filter(Boolean)
         .map(word => aliases[word] || word)
         .filter(word => word.length > 1 && !stop.has(word));
     }
