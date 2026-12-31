@@ -7,5 +7,13 @@
   "background_color": "#fbf6f8",
   "theme_color": "#713d5c",
   "lang": "fr",
-  "description": "Suivi menstruel hors ligne et estimation prudente de la période fertile."
+  "description": "Suivi menstruel hors ligne et estimation prudente de la période fertile.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
