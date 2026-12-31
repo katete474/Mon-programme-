@@ -1,7 +1,7 @@
 /* Assistante AK : recherche locale par intention et proximité de sens. */
 (function () {
   'use strict';
-  const STOP = new Set(('comment pourquoi quand quel quelle quels quelles est sont une des les la le de du dans sur avec pour par que qui quoi mon ma mes ton ta tes votre vos je tu nous vous ils elles peux peut faire avoir etre et ou au aux ce cela ca il elle on me se pas plus tres si y a un un estce jai j ai svp sil plait').split(/\\s+/));
+  const STOP = new Set(('comment pourquoi quand quel quelle quels quelles est sont une des les la le de du dans sur avec pour par que qui quoi mon ma mes ton ta tes votre vos je tu nous vous ils elles peux peut faire avoir etre et ou au aux ce cela ca il elle on me se pas plus tres si y a un un estce jai j ai svp sil plait').split(/\s+/));
 
   // Chaque famille regroupe des mots différents qui expriment souvent la même idée.
   const GROUPS = {
@@ -37,7 +37,7 @@
     diagnostic:'diagnostic diagnostiquer maladie examen'
   };
   const synonym = Object.create(null);
-  Object.entries(GROUPS).forEach(([concept, values]) => values.split(/\\s+/).forEach(word => synonym[word] = concept));
+  Object.entries(GROUPS).forEach(([concept, values]) => values.split(/\s+/).forEach(word => synonym[word] = concept));
   const PHRASES = [
     [/faire l amour|relation sexuelle|rapport sexuel|avoir des rapports/, 'rapport'],
     [/pilule du lendemain|contraception d urgence|rapport non protege|preservatif craque/, 'urgence'],
@@ -49,11 +49,11 @@
   ];
 
   function norm(s) {
-    return String(s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
       .replace(/[^a-z0-9]+/g,' ').trim();
   }
   function tokens(s) {
-    return norm(s).split(/\\s+/).filter(w => w.length > 1 && !STOP.has(w));
+    return norm(s).split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
   }
   function concepts(s) {
     const n=norm(s), out=[];
