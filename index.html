@@ -46,5 +46,4 @@ $('history').onclick=e=>{const b=e.target.closest('[data-remove]');if(!b)return;
 $('check').onclick=check;$('checkDate').value=iso(new Date());$('checkDate').addEventListener('change',()=>{render();check()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['jour','cycle','infos','assistant'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='jour'){render();check()}});
 render();check();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-<script src="./faq.js"></script><script src="./assistant.js"></script>
-</script></body></html>
+</script><script src="./faq.js"></script><script src="./assistant.js"></script></body></html>
